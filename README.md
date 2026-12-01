@@ -54,7 +54,7 @@ Format an object into a `Content-Type` header. This will return a string of the 
 - `type`: The media type. Example: `'image/svg+xml'`.
 - `parameters`: An optional object of the parameters in the media type. Example: `{charset: 'utf-8'}`.
 
-Throws a `TypeError` if the object contains an invalid type or parameter names.
+Throws a `TypeError` if the object contains an invalid type, parameter name, or parameter value.
 
 ### Validation
 
