@@ -200,9 +200,12 @@ export interface ParseOptions {
  * Parse a `Content-Type` header.
  */
 export function parse(header: string, options?: ParseOptions): ContentType {
+  if (typeof header != "string") throw new TypeError("invalid header");
   const stopFlags = SEMI_FLAG | (options?.comma === true ? COMMA_FLAG : 0);
   const len = header.length;
   let valueStart = options?.start ?? 0;
+  if (valueStart >>> 0 !== valueStart || valueStart > len)
+    throw new RangeError("invalid start");
   while ((CHAR_MAP[header.charCodeAt(valueStart)] & OWS) !== 0) {
     valueStart++;
   }

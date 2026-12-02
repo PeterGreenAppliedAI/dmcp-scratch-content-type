@@ -442,3 +442,59 @@ describe("parse(string)", function () {
     });
   });
 });
+
+function thrown(fn: () => unknown): Error {
+  try {
+    fn();
+  } catch (error) {
+    return error as Error;
+  }
+  assert.fail("expected function to throw");
+}
+
+describe("parse(header, options) argument handling", function () {
+  it("should throw a TypeError when header is not a string", function () {
+    const nonStrings = [undefined, null, 123, 0, true, {}, [], ["text/plain"]];
+
+    for (const header of nonStrings) {
+      const error = thrown(() => parse(header as unknown as string));
+      assert.ok(error instanceof TypeError);
+      assert.equal(error.message, "invalid header");
+    }
+  });
+
+  it("should throw a RangeError when options.start is out of range", function () {
+    const header = "text/plain";
+    const starts = [-1, header.length + 1, 100, NaN, Infinity, 2.5];
+
+    for (const start of starts) {
+      const error = thrown(() => parse(header, { start }));
+      assert.ok(error instanceof RangeError);
+      assert.equal(error.message, "invalid start");
+    }
+  });
+
+  it("should accept options.start at the string length", function () {
+    assert.deepEqual(parse("text/plain", { start: 10 }), {
+      type: "",
+      index: 10,
+      parameters: {},
+    });
+  });
+
+  it("should not validate the media type", function () {
+    assert.deepEqual(parse("text / plain"), {
+      type: "text / plain",
+      index: 12,
+      parameters: {},
+    });
+  });
+
+  it("should not throw on an unterminated quoted parameter", function () {
+    assert.deepEqual(parse('text/plain; foo="bar'), {
+      type: "text/plain",
+      index: 20,
+      parameters: {},
+    });
+  });
+});
