@@ -65,6 +65,8 @@ This package exposes the validation functions used by `format`:
 
 Passing `start` and `end` allows for validating a subset of a string, instead of using `str#slice`.
 
+Both functions return `false` when the range is empty, that is when `start >= end` (which includes an empty string, since `end` defaults to `str.length`).
+
 ## License
 
 [MIT](LICENSE)
