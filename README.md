@@ -59,6 +59,18 @@ const str = contentType.format({
 // => 'text/plain; foo="a b"'
 ```
 
+A `charset` parameter (matched case-insensitively) is normalized to a lowercase label, and the alias `utf8` is written as `utf-8`, so equivalent spellings produce the same header:
+
+```js
+const str = contentType.format({
+  type: "text/plain",
+  parameters: { Charset: "UTF8" },
+});
+// => 'text/plain; Charset=utf-8'
+```
+
+Values that must be quoted, and all parameters other than `charset`, are written exactly as given.
+
 Format an object into a `Content-Type` header. This will return a string of the content type for the given object with the following properties (examples are shown that produce the string `'image/svg+xml; charset=utf-8'`):
 
 - `type`: The media type. Example: `'image/svg+xml'`.

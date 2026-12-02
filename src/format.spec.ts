@@ -113,4 +113,63 @@ describe("format(obj)", function () {
     const obj = { type: "text/html", parameters: { foo: "bar\u000bbaz" } };
     assert.throws(format.bind(null, obj), /Invalid parameter value/);
   });
+
+  it("should normalize charset values", function () {
+    const cases = [
+      ["UTF-8", "utf-8"],
+      ["utf-8", "utf-8"],
+      ["utf8", "utf-8"],
+      ["UtF8", "utf-8"],
+      ["UTF8", "utf-8"],
+      ["ISO-8859-1", "iso-8859-1"],
+      ["uS-aScIi", "us-ascii"],
+    ];
+
+    for (const [input, expected] of cases) {
+      const str = format({
+        type: "text/plain",
+        parameters: { charset: input! },
+      });
+      assert.strictEqual(str, `text/plain; charset=${expected}`);
+    }
+  });
+
+  it("should normalize charset values with parameter name case kept", function () {
+    const str = format({
+      type: "text/plain",
+      parameters: { Charset: "UTF8" },
+    });
+    assert.strictEqual(str, "text/plain; Charset=utf-8");
+  });
+
+  it("should not normalize non-charset parameter values", function () {
+    const str = format({
+      type: "text/plain",
+      parameters: { Charset: "UTF8", boundary: "UTF8", charset: "ISO-8859-1" },
+    });
+    assert.strictEqual(
+      str,
+      "text/plain; Charset=utf-8; boundary=UTF8; charset=iso-8859-1",
+    );
+  });
+
+  it("should keep charset value that needs quotes as-is", function () {
+    const str = format({
+      type: "text/plain",
+      parameters: { charset: "UTF 8" },
+    });
+    assert.strictEqual(str, 'text/plain; charset="UTF 8"');
+  });
+
+  it("should reject charset value containing newline", function () {
+    const obj = { type: "text/plain", parameters: { charset: "UTF\n8" } };
+    assert.throws(format.bind(null, obj), TypeError);
+  });
+
+  it("should format frozen parameters containing charset", function () {
+    const parameters = Object.freeze({ charset: "UTF8" });
+    const str = format({ type: "text/plain", parameters });
+    assert.strictEqual(str, "text/plain; charset=utf-8");
+    assert.strictEqual(parameters.charset, "UTF8");
+  });
 });
