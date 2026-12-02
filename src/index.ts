@@ -380,3 +380,141 @@ function unescapeQuotedPairs(str: string, start: number, end: number): string {
 
   return result + str.slice(start, end);
 }
+
+/**
+ * A parsed media range from an `Accept` header.
+ */
+export interface MediaRange {
+  type: string;
+  parameters: Record<string, string>;
+  q: number;
+}
+
+/**
+ * Parse a decimal quality value, returning -1 when it is not a valid `q`.
+ */
+function parseQuality(value: string): number {
+  const len = value.length;
+  if (len === 0 || len > 5) return -1;
+
+  const first = value.charCodeAt(0);
+  if (first !== 48 && first !== 49) return -1;
+  if (len === 1) return first - 48;
+  if (value.charCodeAt(1) !== 46) return -1;
+
+  let digits = 0;
+  for (let index = 2; index < len; index++) {
+    const code = value.charCodeAt(index);
+    if (code < 48 || code > 57) return -1;
+    digits = digits * 10 + (code - 48);
+  }
+
+  const q = first - 48 + digits / 10 ** (len - 2);
+  return q > 1 ? -1 : q;
+}
+
+/**
+ * Rank an accepted type: 2 for an exact type, 1 for a wildcard subtype,
+ * 0 for the full wildcard.
+ */
+function specificity(type: string): number {
+  if (type === "*/*") return 0;
+  return type.endsWith("/*") ? 1 : 2;
+}
+
+/**
+ * Parse an `Accept` header into media ranges in preference order.
+ */
+export function parseAccept(header: string): MediaRange[] {
+  const ranges: MediaRange[] = [];
+  const len = header.length;
+  let start = 0;
+
+  while (start < len) {
+    const parsed = parse(header, { comma: true, start });
+    start = parsed.index + 1;
+
+    const type = parsed.type;
+    if (!isTypeValid(type)) continue;
+    // `*/*` and `*vendor/*` are valid, but `*/subtype` (a bare `*` type) is not.
+    if (type.startsWith("*/") && type !== "*/*") continue;
+
+    const parameters = parsed.parameters;
+    let q = 1;
+
+    if (parameters.q !== undefined) {
+      q = parseQuality(parameters.q);
+      delete parameters.q;
+      if (q < 0) continue;
+    }
+
+    ranges.push({ type: type, parameters: parameters, q: q });
+  }
+
+  ranges.sort(function (a, b) {
+    if (a.q !== b.q) return b.q - a.q;
+
+    const rank = specificity(b.type) - specificity(a.type);
+    if (rank !== 0) return rank;
+
+    return Object.keys(b.parameters).length - Object.keys(a.parameters).length;
+  });
+
+  return ranges;
+}
+
+/**
+ * Select the best matching type from a list of available types.
+ */
+export function negotiate(
+  header: string | undefined,
+  available: string[],
+): string | undefined {
+  const ranges = parseAccept(header || "*/*");
+  let best: string | undefined;
+  let bestQuality = 0;
+
+  for (const offer of available) {
+    const parsed = parse(offer);
+    const type = parsed.type;
+    const slash = type.indexOf("/");
+    if (slash < 1 || !isTypeValid(type)) continue;
+
+    const wildcard = type.slice(0, slash) + "/*";
+    const parameters = parsed.parameters;
+    let quality = 0;
+    let rank = -1;
+
+    for (const range of ranges) {
+      const rangeRank =
+        range.type === type
+          ? 2
+          : range.type === "*/*"
+            ? 0
+            : range.type === wildcard
+              ? 1
+              : -1;
+      if (rangeRank <= rank) continue;
+
+      let matched = true;
+      for (const key in range.parameters) {
+        if (range.parameters[key] !== parameters[key]) {
+          matched = false;
+          break;
+        }
+      }
+
+      if (matched) {
+        rank = rangeRank;
+        quality = range.q;
+      }
+    }
+
+    if (quality > bestQuality) {
+      bestQuality = quality;
+      best = offer;
+    }
+  }
+
+  return best;
+}

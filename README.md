@@ -75,6 +75,57 @@ This package exposes the validation functions used by `format`:
 
 Passing `start` and `end` allows for validating a subset of a string, instead of using `str#slice`.
 
+### Content negotiation
+
+```ts
+function parseAccept(header: string): MediaRange[];
+function negotiate(
+  header: string | undefined,
+  available: string[],
+): string | undefined;
+```
+
+Each `MediaRange` has `type` (lower case, e.g. `'text/*'` or `'*/*'`), `parameters` (the parsed parameters, without `q`) and `q` (a number from 0 to 1, default `1`).
+
+#### Parse an `Accept` header
+
+```js
+contentType.parseAccept("text/html;q=0.8, application/json");
+// => [
+//   { type: "application/json", parameters: {}, q: 1 },
+//   { type: "text/html", parameters: {}, q: 0.8 },
+// ]
+```
+
+Ranges are returned in preference order:
+
+- Highest `q` first.
+- Ties go to the more specific type: exact type, then `type/*`, then `*/*`.
+- Remaining ties go to the range with more parameters, then to header order.
+
+The rules for the `q` parameter:
+
+- The first `q` parameter wins, matched case-insensitively (`Q=0.5;q=0` gives `0.5`).
+- When `q` is absent it defaults to `1`.
+- A valid `q` is exactly `0` or `1`, optionally followed by `.` and up to three digits (so `0`, `0.`, `0.001`, `1.`, `1.000` and `0.8` are all valid, but `1.5`, `-1`, `0.1234` and `abc` are not), and the value may not exceed `1`.
+- An invalid `q` drops only that range; the rest of the header is still parsed.
+- A range with `q=0` is kept in the result (`q` is never treated as "absent"), so it can exclude a type.
+- `q` is removed from `parameters`, which holds only the remaining media type parameters.
+
+#### Choose from available types
+
+```js
+contentType.negotiate("text/html;q=0.5, application/json", [
+  "text/html",
+  "application/json",
+]);
+// => 'application/json'
+```
+
+- An undefined or empty header is treated as `*/*`.
+- Each available type takes its quality from the most specific range that matches it; a range's parameters must all equal the offered type's parameters.
+- The first available type with the highest positive quality is returned, or `undefined` when nothing matches.
+
 ## License
 
 [MIT](LICENSE)
