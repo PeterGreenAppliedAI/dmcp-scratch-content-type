@@ -49,6 +49,16 @@ const str = contentType.format({
 });
 ```
 
+Parameter values that are not valid tokens, such as one containing a space, are quoted:
+
+```js
+const str = contentType.format({
+  type: "text/plain",
+  parameters: { foo: "a b" },
+});
+// => 'text/plain; foo="a b"'
+```
+
 Format an object into a `Content-Type` header. This will return a string of the content type for the given object with the following properties (examples are shown that produce the string `'image/svg+xml; charset=utf-8'`):
 
 - `type`: The media type. Example: `'image/svg+xml'`.

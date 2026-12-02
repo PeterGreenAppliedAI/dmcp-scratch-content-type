@@ -41,6 +41,14 @@ describe("format(obj)", function () {
     assert.strictEqual(str, "text/html; charset=utf-8");
   });
 
+  it("should quote parameter value containing a space", function () {
+    const str = format({
+      type: "text/plain",
+      parameters: { foo: "a b" },
+    });
+    assert.strictEqual(str, 'text/plain; foo="a b"');
+  });
+
   it("should format type with parameter that needs quotes", function () {
     const str = format({
       type: "text/html",
