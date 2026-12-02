@@ -443,45 +443,18 @@ describe("parse(string)", function () {
   });
 });
 
-function thrown(fn: () => unknown): Error {
-  try {
-    fn();
-  } catch (error) {
-    return error as Error;
-  }
-  assert.fail("expected function to throw");
-}
-
-describe("parse(header, options) argument handling", function () {
-  it("should throw a TypeError when header is not a string", function () {
-    const nonStrings = [undefined, null, 123, 0, true, {}, [], ["text/plain"]];
-
-    for (const header of nonStrings) {
-      const error = thrown(() => parse(header as unknown as string));
-      assert.ok(error instanceof TypeError);
-      assert.equal(error.message, "invalid header");
-    }
-  });
-
-  it("should throw a RangeError when options.start is out of range", function () {
-    const header = "text/plain";
-    const starts = [-1, header.length + 1, 100, NaN, Infinity, 2.5];
-
-    for (const start of starts) {
-      const error = thrown(() => parse(header, { start }));
-      assert.ok(error instanceof RangeError);
-      assert.equal(error.message, "invalid start");
-    }
-  });
-
-  it("should accept options.start at the string length", function () {
-    assert.deepEqual(parse("text/plain", { start: 10 }), {
-      type: "",
-      index: 10,
-      parameters: {},
-    });
-  });
-
+/**
+ * Characterization tests for the current, documented contract.
+ *
+ * Issue #30 reports that `parse()` "doesn't handle bad input well" but does not
+ * yet supply one exact call, the result it produces today, and the result it
+ * should produce. The validation change (a `TypeError` for a non-string
+ * `header` and a `RangeError` for an out-of-range `options.start`) is therefore
+ * deferred until the reporter supplies those details. When they do, only the
+ * agreed behavior is fixed, and the reporter's exact call becomes the
+ * regression test that must fail before that fix and pass after it.
+ */
+describe("parse(header, options) lenient behavior", function () {
   it("should not validate the media type", function () {
     assert.deepEqual(parse("text / plain"), {
       type: "text / plain",
@@ -494,6 +467,14 @@ describe("parse(header, options) argument handling", function () {
     assert.deepEqual(parse('text/plain; foo="bar'), {
       type: "text/plain",
       index: 20,
+      parameters: {},
+    });
+  });
+
+  it("should accept options.start at the string length", function () {
+    assert.deepEqual(parse("text/plain", { start: 10 }), {
+      type: "",
+      index: 10,
       parameters: {},
     });
   });
