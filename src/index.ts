@@ -486,14 +486,15 @@ export function negotiate(
     let rank = -1;
 
     for (const range of ranges) {
-      const rangeRank =
-        range.type === type
-          ? 2
-          : range.type === "*/*"
-            ? 0
-            : range.type === wildcard
-              ? 1
-              : -1;
+      if (
+        range.type !== type &&
+        range.type !== wildcard &&
+        range.type !== "*/*"
+      ) {
+        continue;
+      }
+
+      const rangeRank = specificity(range.type);
       if (rangeRank <= rank) continue;
 
       let matched = true;

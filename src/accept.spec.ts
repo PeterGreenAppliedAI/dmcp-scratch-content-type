@@ -182,6 +182,14 @@ describe("negotiate(string, array)", function () {
     assert.equal(negotiate("*/*", ["a/b", "c/d"]), "a/b");
   });
 
+  it("should rank a wildcard subtype above */* for the same offer", function () {
+    assert.equal(
+      negotiate("*/*;q=0.1, text/*;q=0.9", ["text/plain"]),
+      "text/plain",
+    );
+    assert.isUndefined(negotiate("*/*;q=0.9, text/*;q=0", ["text/plain"]));
+  });
+
   it("should never throw for malformed input", function () {
     const headers = [
       undefined,
