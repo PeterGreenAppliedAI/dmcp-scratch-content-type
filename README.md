@@ -75,6 +75,50 @@ This package exposes the validation functions used by `format`:
 
 Passing `start` and `end` allows for validating a subset of a string, instead of using `str#slice`.
 
+### Content negotiation
+
+```ts
+function parseAccept(header: string): MediaRange[];
+function negotiate(
+  header: string | undefined,
+  available: string[],
+): string | undefined;
+```
+
+Each `MediaRange` has `type` (lower case, e.g. `'text/*'` or `'*/*'`), `parameters` (the parsed parameters, without `q`) and `q` (a number from 0 to 1, default `1`).
+
+#### Parse an `Accept` header
+
+```js
+contentType.parseAccept("text/html;q=0.8, application/json");
+// => [
+//   { type: "application/json", parameters: {}, q: 1 },
+//   { type: "text/html", parameters: {}, q: 0.8 },
+// ]
+```
+
+Ranges are returned in preference order:
+
+- Highest `q` first.
+- Ties go to the more specific type: exact type, then `type/*`, then `*/*`.
+- Remaining ties go to the range with more parameters, then to header order.
+
+A `q` value must be exactly `0`, `1`, or `0.` / `1.` followed by up to three digits, and at most `1`; an invalid value drops that range. Ranges with `q=0` are kept, and `q` is removed from `parameters`.
+
+#### Choose from available types
+
+```js
+contentType.negotiate("text/html;q=0.5, application/json", [
+  "text/html",
+  "application/json",
+]);
+// => 'application/json'
+```
+
+- An undefined or empty header is treated as `*/*`.
+- Each available type takes its quality from the most specific range that matches it; a range's parameters must all equal the offered type's parameters.
+- The first available type with the highest positive quality is returned, or `undefined` when nothing matches.
+
 ## License
 
 [MIT](LICENSE)
