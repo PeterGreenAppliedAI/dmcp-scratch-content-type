@@ -32,15 +32,13 @@ Parse a `Content-Type` header. This will return an object with the following pro
 - `parameters`: An object of the parameters in the media type (parameter name is always lower case). Example: `{charset: 'utf-8'}`.
 - `index`: The index of the delimiter where parsing stopped, or the string length if the entire header was consumed. Example: `28`.
 
-The parser is lenient and does not validate or throw on malformed header content: an invalid media type or an unterminated quoted parameter is returned as-is rather than rejected.
-
-Invalid _arguments_ are rejected, however. A non-string `header` throws a `TypeError`, and an `options.start` that is not an integer in the range `0` to `header.length` throws a `RangeError`.
+The parser is lenient and does not validate or throw on malformed input.
 
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
 - `comma` (default: `false`): Set to `true` to stop on a comma. This can be used to parse the media range in an `Accept` header.
-- `start` (default: `0`): Set index to start parsing from. Must be an integer between `0` and the string length.
+- `start` (default: `0`): Set index to start parsing from.
 
 ### contentType.format(obj)
 
