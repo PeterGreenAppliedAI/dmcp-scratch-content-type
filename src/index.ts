@@ -50,6 +50,8 @@ for (let code = 0x61 /* a */; code <= 0x7a /* z */; code++) {
 /**
  * Null object perf optimization. Faster than `Object.create(null)` and `{ __proto__: null }`.
  */
+const QVALUE = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
+
 const NullObject = /* @__PURE__ */ (() => {
   const C = function () {};
   C.prototype = Object.create(null);
@@ -363,6 +365,69 @@ function parseParameters(
   }
 
   return { type, index, parameters };
+}
+
+/**
+ * A media range from an `Accept` header, along with its weight.
+ */
+export interface MediaRange {
+  /**
+   * The media type or range (always lower case). Example: `'text/*'`.
+   */
+  type: string;
+  /**
+   * The parameters in the media range (parameter name is always lower case).
+   * The `q` weight is not included here; it is exposed as `quality`.
+   */
+  parameters: Record<string, string>;
+  /**
+   * The quality value (weight) of the media range, from `0` to `1`.
+   */
+  quality: number;
+}
+
+/**
+ * Parse an `Accept` header into its media ranges, ordered by preference.
+ *
+ * The parser reuses {@link parse} for each comma-separated member, so quoted
+ * commas, escapes and parameter handling behave exactly as in a `Content-Type`.
+ * Malformed members are skipped rather than throwing.
+ */
+export function parseAccept(header: string): MediaRange[] {
+  const ranges: (MediaRange & { score: number[] })[] = [];
+
+  for (let start = 0; start <= header.length; ) {
+    const r = parse(header, { comma: true, start });
+    const t = r.type;
+    const p = r.parameters;
+    const q = p.q;
+    delete p.q;
+    start = r.index + 1;
+    if (
+      isTypeValid(t) &&
+      (t.charCodeAt(0) !== 42 /* * */ || t === "*/*") &&
+      !(q !== undefined && !QVALUE.test(q))
+    ) {
+      ranges.push({
+        type: t,
+        parameters: p,
+        quality: q === undefined ? 1 : +q,
+        score: [
+          t === "*/*" ? 2 : t.charCodeAt(t.length - 1) === 42 /* * */ ? 1 : 0,
+          -Object.keys(p).length,
+        ],
+      });
+    }
+  }
+
+  return ranges
+    .sort(
+      (a, b) =>
+        b.quality - a.quality ||
+        a.score[0] - b.score[0] ||
+        a.score[1] - b.score[1],
+    )
+    .map(({ type, parameters, quality }) => ({ type, parameters, quality }));
 }
 
 /**

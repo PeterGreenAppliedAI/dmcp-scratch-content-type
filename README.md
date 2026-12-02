@@ -66,6 +66,28 @@ Format an object into a `Content-Type` header. This will return a string of the 
 
 Throws a `TypeError` if the object contains an invalid type or parameter names.
 
+### contentType.parseAccept(header)
+
+```js
+const ranges = contentType.parseAccept(
+  "text/*;q=0.8, APPLICATION/JSON;Q=1;Charset=UTF-8",
+);
+// => [
+//   { type: 'application/json', parameters: { charset: 'UTF-8' }, quality: 1 },
+//   { type: 'text/*', parameters: {}, quality: 0.8 },
+// ]
+```
+
+Parse an `Accept` header into its media ranges, ordered by preference. Returns an array of objects with the following properties:
+
+- `type`: The media type or media range (always lower case). Example: `'text/*'`.
+- `parameters`: An object of the parameters, excluding the `q` weight (parameter name is always lower case).
+- `quality`: The weight as a number between `0` and `1`. Defaults to `1` when no `q` is present.
+
+Ranges are sorted by descending `quality`, then exact types before `type/*` before `*/*`, then by descending count of non-`q` parameters; remaining ties keep header order.
+
+Recovery policy: empty members, invalid types (such as `invalid` or `*/json`), and members whose `q` value is not a valid RFC 9110 qvalue (such as `q=` or `q=1.1`) are skipped, while their neighbours are still parsed. A quoted weight (`q="0.4"`) is accepted. Ranges with `q=0` are kept in the result, last, so callers can treat them as explicit exclusions. An empty header returns `[]`.
+
 ### Validation
 
 This package exposes the validation functions used by `format`:
