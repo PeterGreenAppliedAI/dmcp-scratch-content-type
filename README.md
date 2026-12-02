@@ -103,7 +103,14 @@ Ranges are returned in preference order:
 - Ties go to the more specific type: exact type, then `type/*`, then `*/*`.
 - Remaining ties go to the range with more parameters, then to header order.
 
-A `q` value must be exactly `0`, `1`, or `0.` / `1.` followed by up to three digits, and at most `1`; an invalid value drops that range. Ranges with `q=0` are kept, and `q` is removed from `parameters`.
+The rules for the `q` parameter:
+
+- The first `q` parameter wins, matched case-insensitively (`Q=0.5;q=0` gives `0.5`).
+- When `q` is absent it defaults to `1`.
+- A valid `q` is exactly `0` or `1`, optionally followed by `.` and up to three digits (so `0`, `0.`, `0.001`, `1.`, `1.000` and `0.8` are all valid, but `1.5`, `-1`, `0.1234` and `abc` are not), and the value may not exceed `1`.
+- An invalid `q` drops only that range; the rest of the header is still parsed.
+- A range with `q=0` is kept in the result (`q` is never treated as "absent"), so it can exclude a type.
+- `q` is removed from `parameters`, which holds only the remaining media type parameters.
 
 #### Choose from available types
 

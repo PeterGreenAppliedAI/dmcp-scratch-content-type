@@ -436,7 +436,8 @@ export function parseAccept(header: string): MediaRange[] {
 
     const type = parsed.type;
     if (!isTypeValid(type)) continue;
-    if (type.charCodeAt(0) === 42 && type !== "*/*") continue;
+    // `*/*` and `*vendor/*` are valid, but `*/subtype` (a bare `*` type) is not.
+    if (type.startsWith("*/") && type !== "*/*") continue;
 
     const parameters = parsed.parameters;
     let q = 1;

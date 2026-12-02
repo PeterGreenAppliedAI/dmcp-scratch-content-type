@@ -85,6 +85,21 @@ describe("parseAccept(string)", function () {
     ]);
   });
 
+  it("should keep a wildcard subtype whose type is not bare *", function () {
+    // `*vendor/*` is a valid type/* range, while `*/json` is not a valid type.
+    assert.deepEqual(parseAccept("*vendor/*, */json"), [
+      { type: "*vendor/*", parameters: {}, q: 1 },
+    ]);
+    assert.deepEqual(parseAccept("*/json, *vendor/*, */*"), [
+      { type: "*vendor/*", parameters: {}, q: 1 },
+      { type: "*/*", parameters: {}, q: 1 },
+    ]);
+    assert.deepEqual(parseAccept("*/json"), []);
+    assert.deepEqual(parseAccept("*/*"), [
+      { type: "*/*", parameters: {}, q: 1 },
+    ]);
+  });
+
   it("should return empty array for empty input", function () {
     assert.deepEqual(parseAccept(""), []);
     assert.deepEqual(parseAccept(",,"), []);
