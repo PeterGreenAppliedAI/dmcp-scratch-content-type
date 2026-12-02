@@ -6,7 +6,7 @@
 [![Build coverage][coverage-image]][coverage-url]
 [![License][license-image]][license-url]
 
-Create and parse HTTP `Content-Type` header.
+Create and parse HTTP `Content-Type` header, and parse `Accept` headers into ordered media ranges.
 
 ## Installation
 
@@ -39,6 +39,22 @@ The parser is lenient and does not validate or throw on malformed input.
 - `parameters` (default: `true`): Set to `false` to skip parameters.
 - `comma` (default: `false`): Set to `true` to stop on a comma. This can be used to parse the media range in an `Accept` header.
 - `start` (default: `0`): Set index to start parsing from.
+
+### contentType.parseAccept(string)
+
+```js
+const ranges = contentType.parseAccept(
+  "TEXT/HTML; Q=0.750; Charset=UTF-8, application/json",
+);
+// [{type: 'application/json', parameters: {}, quality: 1},
+//  {type: 'text/html', parameters: {charset: 'UTF-8'}, quality: 0.75}]
+```
+
+Parse an `Accept` header into one record per valid media range, most preferred first. Each record has `type` (lower case), `parameters` (excluding `q`), and `quality` (a number from 0 to 1, defaulting to 1).
+
+Ranges are sorted by descending quality, then by specificity (exact type before `type/*` before `*/*`), then by descending count of distinct non-`q` parameters. Ties keep their order in the header.
+
+`type/subtype`, `type/*`, and `*/*` are accepted. Partial wildcards such as `text/pl*` and `*/subtype` are skipped, as are empty entries, invalid types, and ranges whose `q` value is not `0`, `1`, or a decimal with up to three digits (e.g. `0.5`, `1.000`) within that range. A range with quality `0` is retained: it means "not acceptable", so it sorts last.
 
 ### contentType.format(obj)
 

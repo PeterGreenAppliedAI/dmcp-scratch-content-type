@@ -50,6 +50,12 @@ for (let code = 0x61 /* a */; code <= 0x7a /* z */; code++) {
 /**
  * Null object perf optimization. Faster than `Object.create(null)` and `{ __proto__: null }`.
  */
+/**
+ * Matches the `q` parameter syntax from RFC 9110 §12.4.2: 0 or 1 with an
+ * optional decimal point and up to three fractional digits, all zero after 1.
+ */
+const QUALITY = /^[01](\.\d{0,3})?$/;
+
 const NullObject = /* @__PURE__ */ (() => {
   const C = function () {};
   C.prototype = Object.create(null);
@@ -63,6 +69,15 @@ export interface ContentType {
   type: string;
   index: number;
   parameters: Record<string, string>;
+}
+
+/**
+ * A media range parsed from an `Accept` header.
+ */
+export interface MediaRange {
+  type: string;
+  parameters: Record<string, string>;
+  quality: number;
 }
 
 /**
@@ -237,6 +252,32 @@ export function parse(header: string, options?: ParseOptions): ContentType {
   }
 
   return parseParameters(header, type, index, len, stopFlags);
+}
+
+/** Parse an `Accept` header into its media ranges, most preferred first. */
+export function parseAccept(h: string): MediaRange[] {
+  const a: [number, MediaRange][] = [];
+  for (let i = 0, r; i < h.length; i = r.index + 1) {
+    r = parse(h, { comma: true, start: i });
+    const w =
+      r.type == "*/*"
+        ? 2
+        : r.type.endsWith("/*")
+          ? 1
+          : r.type.includes("*")
+            ? 3
+            : 0;
+    const q = r.parameters.q;
+    const n = q == null ? 1 : QUALITY.test(q) && +q <= 1 ? +q : -1;
+    if (w < 3 && n > -1 && isTypeValid(r.type)) {
+      if (q != null) delete r.parameters.q;
+      a.push([
+        w * 1e6 - Object.keys(r.parameters).length - n * 1e9,
+        { type: r.type, parameters: r.parameters, quality: n },
+      ]);
+    }
+  }
+  return a.sort((x, y) => x[0] - y[0]).map((x) => x[1]);
 }
 
 /**
