@@ -34,6 +34,16 @@ describe("isTypeValid(type)", function () {
   });
 
   it.each([
+    ["", 0, 0],
+    ["", 0, undefined],
+    ["text/html", 4, 4],
+    ["text/html", 5, 2],
+    ["text/html", 9, 9],
+  ])("should reject empty range %j from %i to %s", function (type, start, end) {
+    assert.strictEqual(isTypeValid(type, start, end), false);
+  });
+
+  it.each([
     ["text/html;", 0, 9, true],
     [";text/html;", 1, 10, true],
     [";a/b;", 1, 4, true],
@@ -89,6 +99,16 @@ describe("isTokenValid(name)", function () {
 
   it("should default the end index to the string length", function () {
     assert.strictEqual(isTokenValid(";charset", 1), true);
+  });
+
+  it.each([
+    ["", 0, 0],
+    ["", 0, undefined],
+    ["abc", 2, 2],
+    ["abc", 2, 1],
+    ["charset", 7, 7],
+  ])("should reject empty range %j from %i to %s", function (name, start, end) {
+    assert.strictEqual(isTokenValid(name, start, end), false);
   });
 
   it.each([
