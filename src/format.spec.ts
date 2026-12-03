@@ -101,6 +101,34 @@ describe("format(obj)", function () {
     assert.throws(format.bind(null, obj), /Invalid parameter value: bar\u0000/);
   });
 
+  it("should reject invalid parameter value with TypeError", function () {
+    const obj = { type: "text/plain", parameters: { foo: "bar\u0000" } };
+
+    let error;
+
+    try {
+      format(obj);
+    } catch (err) {
+      error = err;
+    }
+
+    assert.instanceOf(error, TypeError);
+    assert.strictEqual(error.message, "Invalid parameter value: bar\u0000");
+  });
+
+  it("should quote and escape quote and backslash in parameter value", function () {
+    const str = format({
+      type: "text/plain",
+      parameters: { foo: 'a"b\\c' },
+    });
+    assert.strictEqual(str, 'text/plain; foo="a\\"b\\\\c"');
+  });
+
+  it("should format parameter with empty value as quoted string", function () {
+    const str = format({ type: "text/plain", parameters: { foo: "" } });
+    assert.strictEqual(str, 'text/plain; foo=""');
+  });
+
   it("should quote parameter value containing HTAB", function () {
     const str = format({
       type: "text/html",
