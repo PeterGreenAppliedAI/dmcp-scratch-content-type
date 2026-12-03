@@ -442,3 +442,40 @@ describe("parse(string)", function () {
     });
   });
 });
+
+/**
+ * Characterization tests for the current, documented contract.
+ *
+ * Issue #30 reports that `parse()` "doesn't handle bad input well" but does not
+ * yet supply one exact call, the result it produces today, and the result it
+ * should produce. The validation change (a `TypeError` for a non-string
+ * `header` and a `RangeError` for an out-of-range `options.start`) is therefore
+ * deferred until the reporter supplies those details. When they do, only the
+ * agreed behavior is fixed, and the reporter's exact call becomes the
+ * regression test that must fail before that fix and pass after it.
+ */
+describe("parse(header, options) lenient behavior", function () {
+  it("should not validate the media type", function () {
+    assert.deepEqual(parse("text / plain"), {
+      type: "text / plain",
+      index: 12,
+      parameters: {},
+    });
+  });
+
+  it("should not throw on an unterminated quoted parameter", function () {
+    assert.deepEqual(parse('text/plain; foo="bar'), {
+      type: "text/plain",
+      index: 20,
+      parameters: {},
+    });
+  });
+
+  it("should accept options.start at the string length", function () {
+    assert.deepEqual(parse("text/plain", { start: 10 }), {
+      type: "",
+      index: 10,
+      parameters: {},
+    });
+  });
+});
