@@ -163,7 +163,20 @@ export function format(obj: Partial<ContentType>): string {
         throw new TypeError(`Invalid parameter name: ${param}`);
       }
 
-      result += `; ${param}=${parameterValue(parameters[param])}`;
+      let value = parameters[param];
+
+      // Normalize the charset label so equivalent spellings serialize
+      // identically. Values that need quoting keep their original spelling.
+      if (
+        param.length === 7 &&
+        param.toLowerCase() === "charset" &&
+        isTokenValid(value)
+      ) {
+        value = value.toLowerCase();
+        if (value === "utf8") value = "utf-8";
+      }
+
+      result += `; ${param}=${parameterValue(value)}`;
     }
   }
 
