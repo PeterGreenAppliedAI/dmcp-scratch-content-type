@@ -64,6 +64,20 @@ Format an object into a `Content-Type` header. This will return a string of the 
 - `type`: The media type. Example: `'image/svg+xml'`.
 - `parameters`: An optional object of the parameters in the media type. Example: `{charset: 'utf-8'}`.
 
+A `charset` parameter (name matched case-insensitively) whose value is any
+case variant of `utf-8` or `utf8` is always serialized as `utf-8`, so equivalent
+spellings produce the same header:
+
+```js
+const str = contentType.format({
+  type: "text/plain",
+  parameters: { charset: "UTF8" },
+});
+// => 'text/plain; charset=utf-8'
+```
+
+All other parameter names and values are emitted exactly as given.
+
 Throws a `TypeError` if the object contains an invalid type or parameter names.
 
 ### Validation

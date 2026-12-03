@@ -41,6 +41,78 @@ describe("format(obj)", function () {
     assert.strictEqual(str, "text/html; charset=utf-8");
   });
 
+  describe("charset normalization", function () {
+    const cases = ["UTF-8", "utf-8", "utf8", "UtF8", "Utf-8", "UTF8", "uTf-8"];
+
+    for (const charset of cases) {
+      it(`should normalize charset ${charset} to utf-8`, function () {
+        const str = format({
+          type: "text/plain",
+          parameters: { charset },
+        });
+        assert.strictEqual(str, "text/plain; charset=utf-8");
+      });
+
+      it(`should normalize parameter name with charset ${charset}`, function () {
+        const str = format({
+          type: "text/plain",
+          parameters: { CharSet: charset },
+        });
+        assert.strictEqual(str, "text/plain; CharSet=utf-8");
+      });
+    }
+
+    it("should normalize each charset parameter independently", function () {
+      const str = format({
+        type: "TEXT/PLAIN",
+        parameters: { Charset: "UTF8", charset: "utf-8", label: "UTF8" },
+      });
+      assert.strictEqual(
+        str,
+        "TEXT/PLAIN; Charset=utf-8; charset=utf-8; label=UTF8",
+      );
+    });
+
+    it("should leave other charset values untouched", function () {
+      const str = format({
+        type: "text/plain",
+        parameters: { charset: "ISO-8859-1" },
+      });
+      assert.strictEqual(str, "text/plain; charset=ISO-8859-1");
+    });
+
+    it("should only normalize exact utf-8 values", function () {
+      const str = format({
+        type: "text/plain",
+        parameters: { charset: "UTF8 extra" },
+      });
+      assert.strictEqual(str, 'text/plain; charset="UTF8 extra"');
+    });
+
+    it("should leave other parameter names untouched", function () {
+      const str = format({
+        type: "text/plain",
+        parameters: { label: "UTF8", foo: "utf-8" },
+      });
+      assert.strictEqual(str, "text/plain; label=UTF8; foo=utf-8");
+    });
+
+    it("should reject charset value containing a newline", function () {
+      const obj = { type: "text/plain", parameters: { charset: "UTF8\n" } };
+      assert.throws(format.bind(null, obj), TypeError);
+    });
+
+    it("should not modify the input object", function () {
+      const parameters = { charset: "UTF8" };
+      const obj = { type: "text/plain", parameters };
+
+      format(obj);
+
+      assert.strictEqual(parameters.charset, "UTF8");
+      assert.deepStrictEqual(parameters, { charset: "UTF8" });
+    });
+  });
+
   it("should quote parameter value containing a space", function () {
     const str = format({
       type: "text/plain",

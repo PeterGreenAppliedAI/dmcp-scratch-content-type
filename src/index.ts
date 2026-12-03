@@ -26,6 +26,9 @@ const CASE_FLAGS = LOWER_CASE | NON_ASCII;
  */
 const CHAR_MAP = new Uint8Array(0x100);
 
+const CHARSET_NAME = /^charset$/i;
+const UTF8_VALUE = /^utf-?8$/i;
+
 CHAR_MAP[HTAB] |= OWS;
 CHAR_MAP[SP] |= OWS;
 CHAR_MAP[SEMI] |= SEMI_FLAG;
@@ -163,7 +166,11 @@ export function format(obj: Partial<ContentType>): string {
         throw new TypeError(`Invalid parameter name: ${param}`);
       }
 
-      result += `; ${param}=${parameterValue(parameters[param])}`;
+      // normalize equivalent charset spellings to a single canonical value
+      let value = parameters[param];
+      if (CHARSET_NAME.test(param) && UTF8_VALUE.test(value)) value = "utf-8";
+
+      result += `; ${param}=${parameterValue(value)}`;
     }
   }
 
