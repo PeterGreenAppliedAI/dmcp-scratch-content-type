@@ -34,6 +34,11 @@ Parse a `Content-Type` header. This will return an object with the following pro
 
 The parser is lenient and does not validate or throw on malformed input.
 
+```js
+contentType.parse("application/geo+json; charset=utf-8; v=1");
+// => { type: "application/geo+json", index: 40, parameters: { charset: "utf-8", v: "1" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.

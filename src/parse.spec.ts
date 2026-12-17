@@ -50,6 +50,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse GeoJSON with parameters", function () {
+    const type = parse("application/geo+json; charset=utf-8; v=1");
+    assert.deepEqual(type, {
+      type: "application/geo+json",
+      index: 40,
+      parameters: {
+        charset: "utf-8",
+        v: "1",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
