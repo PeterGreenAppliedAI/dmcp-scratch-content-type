@@ -74,6 +74,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse web app manifest with parameters", function () {
+    const type = parse("application/manifest+json; charset=utf-8; v=3");
+    assert.deepEqual(type, {
+      type: "application/manifest+json",
+      index: 45,
+      parameters: {
+        charset: "utf-8",
+        v: "3",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
