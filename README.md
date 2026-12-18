@@ -39,6 +39,11 @@ contentType.parse("application/geo+json; charset=utf-8; v=1");
 // => { type: "application/geo+json", index: 40, parameters: { charset: "utf-8", v: "1" } }
 ```
 
+```js
+contentType.parse("application/ld+json; charset=utf-8; v=2");
+// => { type: "application/ld+json", index: 39, parameters: { charset: "utf-8", v: "2" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
