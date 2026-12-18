@@ -44,6 +44,11 @@ contentType.parse("application/ld+json; charset=utf-8; v=2");
 // => { type: "application/ld+json", index: 39, parameters: { charset: "utf-8", v: "2" } }
 ```
 
+```js
+contentType.parse("application/manifest+json; charset=utf-8; v=3");
+// => { type: "application/manifest+json", index: 45, parameters: { charset: "utf-8", v: "3" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
