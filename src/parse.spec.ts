@@ -86,6 +86,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse application/problem+json with parameters", function () {
+    const type = parse("application/problem+json; charset=utf-8; v=4");
+    assert.deepEqual(type, {
+      type: "application/problem+json",
+      index: 44,
+      parameters: {
+        charset: "utf-8",
+        v: "4",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
