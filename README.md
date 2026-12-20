@@ -69,6 +69,11 @@ contentType.parse("application/wasm; charset=utf-8; v=7");
 // => { type: "application/wasm", index: 36, parameters: { charset: "utf-8", v: "7" } }
 ```
 
+```js
+contentType.parse("application/zip; charset=utf-8; v=8");
+// => { type: "application/zip", index: 35, parameters: { charset: "utf-8", v: "8" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
