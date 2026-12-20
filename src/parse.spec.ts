@@ -110,6 +110,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse application/atom+xml with parameters", function () {
+    const type = parse("application/atom+xml; charset=utf-8; v=6");
+    assert.deepEqual(type, {
+      type: "application/atom+xml",
+      index: 40,
+      parameters: {
+        charset: "utf-8",
+        v: "6",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
