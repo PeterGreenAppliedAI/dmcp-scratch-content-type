@@ -134,6 +134,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse application/zip with parameters", function () {
+    const type = parse("application/zip; charset=utf-8; v=8");
+    assert.deepEqual(type, {
+      type: "application/zip",
+      index: 35,
+      parameters: {
+        charset: "utf-8",
+        v: "8",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
