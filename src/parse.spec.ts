@@ -122,6 +122,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse application/wasm with parameters", function () {
+    const type = parse("application/wasm; charset=utf-8; v=7");
+    assert.deepEqual(type, {
+      type: "application/wasm",
+      index: 36,
+      parameters: {
+        charset: "utf-8",
+        v: "7",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
