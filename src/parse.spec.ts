@@ -98,6 +98,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse application/rss+xml with parameters", function () {
+    const type = parse("application/rss+xml; charset=utf-8; v=5");
+    assert.deepEqual(type, {
+      type: "application/rss+xml",
+      index: 39,
+      parameters: {
+        charset: "utf-8",
+        v: "5",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",

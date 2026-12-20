@@ -54,6 +54,11 @@ contentType.parse("application/problem+json; charset=utf-8; v=4");
 // => { type: "application/problem+json", index: 44, parameters: { charset: "utf-8", v: "4" } }
 ```
 
+```js
+contentType.parse("application/rss+xml; charset=utf-8; v=5");
+// => { type: "application/rss+xml", index: 39, parameters: { charset: "utf-8", v: "5" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
