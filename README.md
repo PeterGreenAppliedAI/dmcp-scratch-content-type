@@ -79,6 +79,11 @@ contentType.parse("application/gzip; charset=utf-8; v=9");
 // => { type: "application/gzip", index: 36, parameters: { charset: "utf-8", v: "9" } }
 ```
 
+```js
+contentType.parse("application/pdf; charset=utf-8; v=10");
+// => { type: "application/pdf", index: 36, parameters: { charset: "utf-8", v: "10" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
