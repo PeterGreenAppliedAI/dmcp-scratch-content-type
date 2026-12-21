@@ -84,6 +84,11 @@ contentType.parse("application/pdf; charset=utf-8; v=10");
 // => { type: "application/pdf", index: 36, parameters: { charset: "utf-8", v: "10" } }
 ```
 
+```js
+contentType.parse("audio/ogg; charset=utf-8; v=11");
+// => { type: "audio/ogg", index: 30, parameters: { charset: "utf-8", v: "11" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.

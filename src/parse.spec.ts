@@ -170,6 +170,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse audio/ogg with parameters", function () {
+    const type = parse("audio/ogg; charset=utf-8; v=11");
+    assert.deepEqual(type, {
+      type: "audio/ogg",
+      index: 30,
+      parameters: {
+        charset: "utf-8",
+        v: "11",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
