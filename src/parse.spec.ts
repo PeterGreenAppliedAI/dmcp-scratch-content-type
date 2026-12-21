@@ -158,6 +158,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse application/pdf with parameters", function () {
+    const type = parse("application/pdf; charset=utf-8; v=10");
+    assert.deepEqual(type, {
+      type: "application/pdf",
+      index: 36,
+      parameters: {
+        charset: "utf-8",
+        v: "10",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
