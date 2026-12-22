@@ -89,6 +89,11 @@ contentType.parse("audio/ogg; charset=utf-8; v=11");
 // => { type: "audio/ogg", index: 30, parameters: { charset: "utf-8", v: "11" } }
 ```
 
+```js
+contentType.parse("audio/webm; charset=utf-8; v=13");
+// => { type: "audio/webm", index: 31, parameters: { charset: "utf-8", v: "13" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.

@@ -182,6 +182,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse audio/webm with parameters", function () {
+    const type = parse("audio/webm; charset=utf-8; v=13");
+    assert.deepEqual(type, {
+      type: "audio/webm",
+      index: 31,
+      parameters: {
+        charset: "utf-8",
+        v: "13",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
