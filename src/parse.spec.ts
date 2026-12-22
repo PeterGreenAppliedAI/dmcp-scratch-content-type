@@ -194,6 +194,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse font/woff2 with parameters", function () {
+    const type = parse("font/woff2; charset=utf-8; v=14");
+    assert.deepEqual(type, {
+      type: "font/woff2",
+      index: 31,
+      parameters: {
+        charset: "utf-8",
+        v: "14",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
