@@ -104,6 +104,11 @@ contentType.parse("font/otf; charset=utf-8; v=15");
 // => { type: "font/otf", index: 29, parameters: { charset: "utf-8", v: "15" } }
 ```
 
+```js
+contentType.parse("image/avif; charset=utf-8; v=16");
+// => { type: "image/avif", index: 31, parameters: { charset: "utf-8", v: "16" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
