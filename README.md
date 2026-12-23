@@ -109,6 +109,11 @@ contentType.parse("image/avif; charset=utf-8; v=16");
 // => { type: "image/avif", index: 31, parameters: { charset: "utf-8", v: "16" } }
 ```
 
+```js
+contentType.parse("image/webp; charset=utf-8; v=17");
+// => { type: "image/webp", index: 31, parameters: { charset: "utf-8", v: "17" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
