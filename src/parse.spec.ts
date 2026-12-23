@@ -230,6 +230,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse image/webp with parameters", function () {
+    const type = parse("image/webp; charset=utf-8; v=17");
+    assert.deepEqual(type, {
+      type: "image/webp",
+      index: 31,
+      parameters: {
+        charset: "utf-8",
+        v: "17",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
