@@ -266,6 +266,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse model/gltf+json with parameters", function () {
+    const type = parse("model/gltf+json; charset=utf-8; v=20");
+    assert.deepEqual(type, {
+      type: "model/gltf+json",
+      index: 36,
+      parameters: {
+        charset: "utf-8",
+        v: "20",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
