@@ -114,6 +114,11 @@ contentType.parse("image/webp; charset=utf-8; v=17");
 // => { type: "image/webp", index: 31, parameters: { charset: "utf-8", v: "17" } }
 ```
 
+```js
+contentType.parse("image/bmp; charset=utf-8; v=18");
+// => { type: "image/bmp", index: 30, parameters: { charset: "utf-8", v: "18" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
