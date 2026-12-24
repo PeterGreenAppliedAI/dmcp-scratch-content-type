@@ -254,6 +254,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse image/tiff with parameters", function () {
+    const type = parse("image/tiff; charset=utf-8; v=19");
+    assert.deepEqual(type, {
+      type: "image/tiff",
+      index: 31,
+      parameters: {
+        charset: "utf-8",
+        v: "19",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
