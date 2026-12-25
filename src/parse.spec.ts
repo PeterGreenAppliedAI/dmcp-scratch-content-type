@@ -278,6 +278,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse text/calendar with parameters", function () {
+    const type = parse("text/calendar; charset=utf-8; v=21");
+    assert.deepEqual(type, {
+      type: "text/calendar",
+      index: 34,
+      parameters: {
+        charset: "utf-8",
+        v: "21",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
