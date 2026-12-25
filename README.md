@@ -144,6 +144,11 @@ contentType.parse("text/vcard; charset=utf-8; v=23");
 // => { type: "text/vcard", index: 31, parameters: { charset: "utf-8", v: "23" } }
 ```
 
+```js
+contentType.parse("text/vtt; charset=utf-8; v=24");
+// => { type: "text/vtt", index: 29, parameters: { charset: "utf-8", v: "24" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
