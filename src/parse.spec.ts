@@ -290,6 +290,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse text/csv with parameters", function () {
+    const type = parse("text/csv; charset=utf-8; v=22");
+    assert.deepEqual(type, {
+      type: "text/csv",
+      index: 29,
+      parameters: {
+        charset: "utf-8",
+        v: "22",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",

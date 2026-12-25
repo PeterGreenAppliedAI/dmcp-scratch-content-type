@@ -134,6 +134,11 @@ contentType.parse("text/calendar; charset=utf-8; v=21");
 // => { type: "text/calendar", index: 34, parameters: { charset: "utf-8", v: "21" } }
 ```
 
+```js
+contentType.parse("text/csv; charset=utf-8; v=22");
+// => { type: "text/csv", index: 29, parameters: { charset: "utf-8", v: "22" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
