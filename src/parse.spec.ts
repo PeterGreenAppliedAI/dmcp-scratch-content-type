@@ -302,6 +302,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse text/vcard with parameters", function () {
+    const type = parse("text/vcard; charset=utf-8; v=23");
+    assert.deepEqual(type, {
+      type: "text/vcard",
+      index: 31,
+      parameters: {
+        charset: "utf-8",
+        v: "23",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
