@@ -129,6 +129,11 @@ contentType.parse("model/gltf+json; charset=utf-8; v=20");
 // => { type: "model/gltf+json", index: 36, parameters: { charset: "utf-8", v: "20" } }
 ```
 
+```js
+contentType.parse("text/calendar; charset=utf-8; v=21");
+// => { type: "text/calendar", index: 34, parameters: { charset: "utf-8", v: "21" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
