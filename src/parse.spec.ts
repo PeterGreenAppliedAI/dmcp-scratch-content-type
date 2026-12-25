@@ -314,6 +314,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse text/vtt with parameters", function () {
+    const type = parse("text/vtt; charset=utf-8; v=24");
+    assert.deepEqual(type, {
+      type: "text/vtt",
+      index: 29,
+      parameters: {
+        charset: "utf-8",
+        v: "24",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
