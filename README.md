@@ -149,6 +149,11 @@ contentType.parse("text/vtt; charset=utf-8; v=24");
 // => { type: "text/vtt", index: 29, parameters: { charset: "utf-8", v: "24" } }
 ```
 
+```js
+contentType.parse("video/mp4; charset=utf-8; v=25");
+// => { type: "video/mp4", index: 30, parameters: { charset: "utf-8", v: "25" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
