@@ -338,6 +338,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse video/webm with parameters", function () {
+    const type = parse("video/webm; charset=utf-8; v=26");
+    assert.deepEqual(type, {
+      type: "video/webm",
+      index: 31,
+      parameters: {
+        charset: "utf-8",
+        v: "26",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
