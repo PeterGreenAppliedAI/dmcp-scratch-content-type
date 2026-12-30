@@ -362,6 +362,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse multipart/mixed with parameters", function () {
+    const type = parse("multipart/mixed; charset=utf-8; v=28");
+    assert.deepEqual(type, {
+      type: "multipart/mixed",
+      index: 36,
+      parameters: {
+        charset: "utf-8",
+        v: "28",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
