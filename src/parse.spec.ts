@@ -350,6 +350,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse video/ogg with parameters", function () {
+    const type = parse("video/ogg; charset=utf-8; v=27");
+    assert.deepEqual(type, {
+      type: "video/ogg",
+      index: 30,
+      parameters: {
+        charset: "utf-8",
+        v: "27",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
