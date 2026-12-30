@@ -169,6 +169,11 @@ contentType.parse("multipart/mixed; charset=utf-8; v=28");
 // => { type: "multipart/mixed", index: 36, parameters: { charset: "utf-8", v: "28" } }
 ```
 
+```js
+contentType.parse("multipart/related; charset=utf-8; v=29");
+// => { type: "multipart/related", index: 38, parameters: { charset: "utf-8", v: "29" } }
+```
+
 #### Options
 
 - `parameters` (default: `true`): Set to `false` to skip parameters.
