@@ -374,6 +374,18 @@ describe("parse(string)", function () {
     });
   });
 
+  it("should parse multipart/related with parameters", function () {
+    const type = parse("multipart/related; charset=utf-8; v=29");
+    assert.deepEqual(type, {
+      type: "multipart/related",
+      index: 38,
+      parameters: {
+        charset: "utf-8",
+        v: "29",
+      },
+    });
+  });
+
   it("should accept token punctuation", function () {
     assert.deepEqual(parse("text/$plain"), {
       type: "text/$plain",
